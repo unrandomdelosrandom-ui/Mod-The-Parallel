@@ -20,19 +20,29 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Download Gradle 8.1.1 (without Actions cache)
+      - name: Set up Gradle without cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.1.1'
+          cache-disabled: true
+
+      - name: Add Forge Maven mirror before project repositories
         shell: bash
         run: |
-          set -euo pipefail
-          curl --retry 5 --retry-delay 2 -fsSL \
-            https://services.gradle.org/distributions/gradle-8.1.1-bin.zip \
-            -o "$RUNNER_TEMP/gradle-8.1.1-bin.zip"
-          unzip -q "$RUNNER_TEMP/gradle-8.1.1-bin.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gradle-8.1.1/bin" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/forge-mirror.gradle" <<'EOF'
+          allprojects {
+              repositories {
+                  maven {
+                      name = 'ForgeMirror'
+                      url = uri('https://mirror.lzu.edu.cn/bmclapi/')
+                  }
+              }
+          }
+          EOF
 
       - name: Build The Parallel
-        working-directory: theparallel-github-correcto
-        run: gradle build --no-daemon --stacktrace
+        run: gradle -p theparallel-github-correcto build --no-daemon --refresh-dependencies --stacktrace
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
@@ -40,4 +50,6 @@ jobs:
           name: theparallel-jar
           path: theparallel-github-correcto/build/libs/*.jar
           if-no-files-found: error
+
+
 
