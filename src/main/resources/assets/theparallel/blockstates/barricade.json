@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "theparallel:block/barricade", "y": 0 },
+    "facing=east":  { "model": "theparallel:block/barricade", "y": 90 },
+    "facing=south": { "model": "theparallel:block/barricade", "y": 180 },
+    "facing=west":  { "model": "theparallel:block/barricade", "y": 270 }
+  }
+}
